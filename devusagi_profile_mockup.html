@@ -1,0 +1,797 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #0a0a0f;
+    font-family: 'Space Grotesk', sans-serif;
+    color: #e2e2e0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0;
+  }
+
+  /* Scanline overlay */
+  body::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,255,128,0.015) 2px,
+      rgba(0,255,128,0.015) 4px
+    );
+    pointer-events: none;
+    z-index: 100;
+  }
+
+  .mono { font-family: 'JetBrains Mono', monospace; }
+
+  /* ── NAVBAR ── */
+  .nav {
+    width: 100%;
+    background: rgba(10,10,15,0.95);
+    border-bottom: 1px solid rgba(0,255,128,0.12);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 24px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    backdrop-filter: blur(8px);
+  }
+
+  .logo {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 16px;
+    font-weight: 700;
+    color: #00ff80;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .logo-rabbit {
+    width: 26px;
+    height: 26px;
+    background: #00ff80;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+  }
+
+  .logo-dot { color: rgba(0,255,128,0.4); }
+
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .nav-btn {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: #6e6e6a;
+    background: none;
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 6px;
+    padding: 5px 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .nav-btn:hover { border-color: rgba(0,255,128,0.3); color: #00ff80; }
+
+  .nav-btn.primary {
+    background: #00ff80;
+    color: #0a0a0f;
+    border-color: #00ff80;
+    font-weight: 700;
+  }
+
+  .nav-btn.primary:hover { background: #00e870; }
+
+  /* ── HERO ── */
+  .hero {
+    width: 100%;
+    max-width: 700px;
+    padding: 40px 24px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+
+  .profile-block {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    width: 100%;
+    margin-bottom: 24px;
+  }
+
+  .avatar-wrap {
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #1a2f1a, #0d1f0d);
+    border: 2px solid rgba(0,255,128,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .avatar-online {
+    position: absolute;
+    bottom: 4px;
+    right: 4px;
+    width: 14px;
+    height: 14px;
+    background: #00ff80;
+    border-radius: 50%;
+    border: 2px solid #0a0a0f;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+  .profile-info { flex: 1; }
+
+  .profile-name {
+    font-size: 22px;
+    font-weight: 600;
+    color: #f0f0ee;
+    margin-bottom: 2px;
+  }
+
+  .profile-handle {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: #00ff80;
+    margin-bottom: 8px;
+  }
+
+  .profile-bio {
+    font-size: 14px;
+    color: #8a8a85;
+    line-height: 1.5;
+    margin-bottom: 12px;
+  }
+
+  .profile-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: #00cc66;
+    background: rgba(0,255,128,0.08);
+    border: 1px solid rgba(0,255,128,0.15);
+    border-radius: 4px;
+    padding: 3px 8px;
+  }
+
+  /* ── STATS ROW ── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+    margin-bottom: 24px;
+  }
+
+  .stat-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 8px;
+    padding: 12px;
+    text-align: center;
+    transition: border-color 0.2s;
+    cursor: default;
+  }
+
+  .stat-card:hover { border-color: rgba(0,255,128,0.2); }
+
+  .stat-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 20px;
+    font-weight: 700;
+    color: #00ff80;
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: #555550;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* ── SECTION TABS ── */
+  .tabs {
+    display: flex;
+    gap: 0;
+    width: 100%;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+    margin-bottom: 20px;
+  }
+
+  .tab {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    padding: 8px 16px;
+    color: #555550;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s;
+    background: none;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+    margin-bottom: -1px;
+  }
+
+  .tab.active { color: #00ff80; border-bottom-color: #00ff80; }
+  .tab:hover:not(.active) { color: #9a9a95; }
+
+  /* ── GITHUB SECTION ── */
+  .section { width: 100%; margin-bottom: 20px; }
+
+  .section-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: #555550;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(255,255,255,0.05);
+  }
+
+  /* Contribution graph */
+  .contrib-graph {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+
+  .contrib-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .contrib-count {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: #6e6e6a;
+  }
+
+  .contrib-count span { color: #00ff80; }
+
+  .graph-grid {
+    display: flex;
+    gap: 3px;
+    overflow: hidden;
+  }
+
+  .graph-col { display: flex; flex-direction: column; gap: 3px; }
+
+  .graph-cell {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    background: rgba(255,255,255,0.05);
+  }
+
+  .graph-cell.l1 { background: rgba(0,255,128,0.15); }
+  .graph-cell.l2 { background: rgba(0,255,128,0.3); }
+  .graph-cell.l3 { background: rgba(0,255,128,0.55); }
+  .graph-cell.l4 { background: rgba(0,255,128,0.85); }
+
+  /* Pinned repos */
+  .repos-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .repo-card {
+    background: rgba(255,255,255,0.025);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 8px;
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .repo-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: transparent;
+    transition: background 0.2s;
+  }
+
+  .repo-card:hover { border-color: rgba(0,255,128,0.2); }
+  .repo-card:hover::before { background: rgba(0,255,128,0.5); }
+
+  .repo-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    color: #00ff80;
+    margin-bottom: 4px;
+  }
+
+  .repo-desc {
+    font-size: 12px;
+    color: #555550;
+    margin-bottom: 10px;
+    line-height: 1.4;
+  }
+
+  .repo-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: #444440;
+  }
+
+  .lang-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 4px;
+  }
+
+  /* Tech stack */
+  .tech-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .tech-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px;
+    padding: 6px 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: #8a8a85;
+    transition: all 0.15s;
+    cursor: default;
+  }
+
+  .tech-pill:hover { border-color: rgba(0,255,128,0.25); color: #c0c0bb; }
+
+  .tech-icon { font-size: 14px; }
+
+  /* Links section */
+  .links-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+
+  .link-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: rgba(255,255,255,0.025);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 10px;
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-decoration: none;
+  }
+
+  .link-card:hover {
+    border-color: rgba(0,255,128,0.2);
+    background: rgba(0,255,128,0.03);
+    transform: translateX(4px);
+  }
+
+  .link-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: rgba(0,255,128,0.08);
+    border: 1px solid rgba(0,255,128,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .link-text { flex: 1; }
+  .link-title { font-size: 14px; font-weight: 500; color: #d0d0cc; margin-bottom: 2px; }
+  .link-url { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #444440; }
+  .link-arrow { color: #333330; font-size: 14px; transition: color 0.15s; }
+  .link-card:hover .link-arrow { color: #00ff80; }
+
+  /* Blog posts */
+  .blog-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+
+  .blog-card {
+    background: rgba(255,255,255,0.025);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 10px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .blog-card:hover { border-color: rgba(0,255,128,0.15); }
+
+  .blog-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: #00cc66;
+    background: rgba(0,255,128,0.08);
+    border-radius: 4px;
+    padding: 2px 6px;
+    display: inline-block;
+    margin-bottom: 6px;
+  }
+
+  .blog-title { font-size: 14px; font-weight: 500; color: #d0d0cc; margin-bottom: 4px; }
+  .blog-meta { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #444440; }
+
+  /* Analytics bar (premium teaser) */
+  .analytics-teaser {
+    background: rgba(0,255,128,0.04);
+    border: 1px solid rgba(0,255,128,0.15);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .analytics-icon { font-size: 20px; }
+  .analytics-text { flex: 1; }
+  .analytics-text p { font-size: 13px; color: #8a8a85; }
+  .analytics-text strong { color: #c0c0bb; font-size: 14px; display: block; margin-bottom: 2px; }
+
+  .upgrade-btn {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    background: #00ff80;
+    color: #0a0a0f;
+    border: none;
+    border-radius: 6px;
+    padding: 7px 14px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  /* Footer */
+  .footer {
+    width: 100%;
+    max-width: 700px;
+    padding: 16px 24px 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    margin-top: 8px;
+  }
+
+  .footer-brand {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: #333330;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .footer-brand span { color: #00ff80; }
+
+  .custom-domain {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: #444440;
+  }
+
+  /* Small screen adjustments */
+  @media(max-width:500px) {
+    .repos-grid { grid-template-columns: 1fr; }
+    .stats-row { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="logo">
+    <div class="logo-rabbit">🐇</div>
+    dev<span class="logo-dot">/</span>usagi
+  </div>
+  <div class="nav-right">
+    <button class="nav-btn">Log in</button>
+    <button class="nav-btn primary">Get started</button>
+  </div>
+</nav>
+
+<!-- MAIN PROFILE -->
+<div class="hero">
+
+  <!-- Profile Block -->
+  <div class="profile-block">
+    <div class="avatar-wrap">
+      <div class="avatar">🐇</div>
+      <div class="avatar-online"></div>
+    </div>
+    <div class="profile-info">
+      <div class="profile-name">Rafi Kusuma</div>
+      <div class="profile-handle mono">@rafikusuma · rafi.dev</div>
+      <div class="profile-bio">Fullstack dev. Obsessed with DX, performance, and shipping fast. Building devusagi.</div>
+      <div class="profile-tags">
+        <span class="tag">open-source</span>
+        <span class="tag">typescript</span>
+        <span class="tag">bun</span>
+        <span class="tag">astro</span>
+        <span class="tag">indonesia</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <span class="stat-num">847</span>
+      <span class="stat-label">profile views</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-num">1.2k</span>
+      <span class="stat-label">github stars</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-num">32</span>
+      <span class="stat-label">repos</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-num">94%</span>
+      <span class="stat-label">commit streak</span>
+    </div>
+  </div>
+
+  <!-- Analytics teaser (premium) -->
+  <div class="analytics-teaser">
+    <div class="analytics-icon">📊</div>
+    <div class="analytics-text">
+      <strong>Unlock visitor analytics</strong>
+      <p>Lihat siapa yang visit, dari mana, dan link mana yang paling banyak diklik.</p>
+    </div>
+    <button class="upgrade-btn">Upgrade →</button>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active">overview</button>
+    <button class="tab">projects</button>
+    <button class="tab">stack</button>
+    <button class="tab">blog</button>
+    <button class="tab">links</button>
+  </div>
+
+  <!-- GitHub: contribution graph -->
+  <div class="section">
+    <div class="section-title">github activity</div>
+    <div class="contrib-graph">
+      <div class="contrib-header">
+        <div class="contrib-count"><span>1,247</span> contributions in the last year</div>
+        <div class="contrib-count">synced 2m ago</div>
+      </div>
+      <div class="graph-grid" id="cgraph"></div>
+    </div>
+  </div>
+
+  <!-- Pinned repos -->
+  <div class="section">
+    <div class="section-title">pinned repos</div>
+    <div class="repos-grid">
+      <div class="repo-card">
+        <div class="repo-name">📦 devusagi</div>
+        <div class="repo-desc">Dev-first link-in-bio. GitHub integration, custom domain, analytics.</div>
+        <div class="repo-meta">
+          <span><span class="lang-dot" style="background:#3178c6"></span>TypeScript</span>
+          <span>★ 312</span>
+          <span>🍴 28</span>
+        </div>
+      </div>
+      <div class="repo-card">
+        <div class="repo-name">⚡ bunpress</div>
+        <div class="repo-desc">Blazing fast static site generator built on Bun runtime.</div>
+        <div class="repo-meta">
+          <span><span class="lang-dot" style="background:#f1e05a"></span>JavaScript</span>
+          <span>★ 187</span>
+          <span>🍴 14</span>
+        </div>
+      </div>
+      <div class="repo-card">
+        <div class="repo-name">🔧 hono-kit</div>
+        <div class="repo-desc">Starter kit for Hono.js with auth, DB, and type-safe routes.</div>
+        <div class="repo-meta">
+          <span><span class="lang-dot" style="background:#3178c6"></span>TypeScript</span>
+          <span>★ 94</span>
+          <span>🍴 7</span>
+        </div>
+      </div>
+      <div class="repo-card">
+        <div class="repo-name">🌐 edge-auth</div>
+        <div class="repo-desc">Zero-dependency auth for edge runtimes. Works on CF Workers.</div>
+        <div class="repo-meta">
+          <span><span class="lang-dot" style="background:#3178c6"></span>TypeScript</span>
+          <span>★ 56</span>
+          <span>🍴 5</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tech stack -->
+  <div class="section">
+    <div class="section-title">tech stack</div>
+    <div class="tech-grid">
+      <div class="tech-pill"><span class="tech-icon">🟦</span> TypeScript</div>
+      <div class="tech-pill"><span class="tech-icon">🚀</span> Astro</div>
+      <div class="tech-pill"><span class="tech-icon">🍞</span> Bun</div>
+      <div class="tech-pill"><span class="tech-icon">🔥</span> Hono</div>
+      <div class="tech-pill"><span class="tech-icon">🐘</span> PostgreSQL</div>
+      <div class="tech-pill"><span class="tech-icon">🔴</span> Redis</div>
+      <div class="tech-pill"><span class="tech-icon">🌐</span> Cloudflare</div>
+      <div class="tech-pill"><span class="tech-icon">🐳</span> Docker</div>
+      <div class="tech-pill"><span class="tech-icon">⚛️</span> React</div>
+    </div>
+  </div>
+
+  <!-- Blog -->
+  <div class="section">
+    <div class="section-title">latest posts</div>
+    <div class="blog-list">
+      <div class="blog-card">
+        <span class="blog-tag">tutorial</span>
+        <div class="blog-title">Build a type-safe API with Hono + Bun in 10 minutes</div>
+        <div class="blog-meta">Mar 28, 2025 · 5 min read · 1.2k views</div>
+      </div>
+      <div class="blog-card">
+        <span class="blog-tag">opinion</span>
+        <div class="blog-title">Why I switched from Node to Bun and never looked back</div>
+        <div class="blog-meta">Mar 12, 2025 · 8 min read · 3.4k views</div>
+      </div>
+      <div class="blog-card">
+        <span class="blog-tag">devlog</span>
+        <div class="blog-title">Building DevUsagi: architecture decisions so far</div>
+        <div class="blog-meta">Feb 20, 2025 · 12 min read · 892 views</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Links -->
+  <div class="section">
+    <div class="section-title">links</div>
+    <div class="links-list">
+      <a class="link-card" href="#">
+        <div class="link-icon">🐙</div>
+        <div class="link-text">
+          <div class="link-title">GitHub</div>
+          <div class="link-url">github.com/rafikusuma</div>
+        </div>
+        <div class="link-arrow">→</div>
+      </a>
+      <a class="link-card" href="#">
+        <div class="link-icon">🐦</div>
+        <div class="link-text">
+          <div class="link-title">Twitter / X</div>
+          <div class="link-url">x.com/rafikusuma</div>
+        </div>
+        <div class="link-arrow">→</div>
+      </a>
+      <a class="link-card" href="#">
+        <div class="link-icon">💼</div>
+        <div class="link-text">
+          <div class="link-title">Portfolio</div>
+          <div class="link-url">rafi.dev</div>
+        </div>
+        <div class="link-arrow">→</div>
+      </a>
+      <a class="link-card" href="#">
+        <div class="link-icon">📺</div>
+        <div class="link-text">
+          <div class="link-title">YouTube</div>
+          <div class="link-url">youtube.com/@rafikusuma</div>
+        </div>
+        <div class="link-arrow">→</div>
+      </a>
+    </div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <div class="footer-brand">powered by <span>dev/usagi</span></div>
+  <div class="custom-domain">rafi.dev · custom domain ✓</div>
+</div>
+
+<script>
+  // Generate contribution graph
+  const levels = [0,0,0,1,1,2,2,3,3,4];
+  const grid = document.getElementById('cgraph');
+  for(let w = 0; w < 52; w++) {
+    const col = document.createElement('div');
+    col.className = 'graph-col';
+    for(let d = 0; d < 7; d++) {
+      const cell = document.createElement('div');
+      const lvl = levels[Math.floor(Math.random() * levels.length)];
+      cell.className = 'graph-cell' + (lvl > 0 ? ' l'+lvl : '');
+      col.appendChild(cell);
+    }
+    grid.appendChild(col);
+  }
+
+  // Tab switching
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+    });
+  });
+</script>
+
+</body>
+</html>

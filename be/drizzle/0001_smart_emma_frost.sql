@@ -1,0 +1,1 @@
+ALTER TABLE "users" ADD COLUMN "ui_config" jsonb DEFAULT '{"ui_mode":"stack","theme":"#00ff80","layout":[]}'::jsonb NOT NULL;

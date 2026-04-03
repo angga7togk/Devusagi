@@ -1,0 +1,94 @@
+---
+export const prerender = false;
+import DashboardLayout from "../../components/DashboardLayout.astro";
+import UIMonacoEditor from "../../components/dashboard/UIMonacoEditor";
+import { serverFetch } from "../../lib/api";
+import type { User } from "../../lib/api";
+
+const sessionToken = Astro.cookies.get("session_token")?.value;
+if (!sessionToken) return Astro.redirect("/");
+
+const meRes = await serverFetch("/api/me", sessionToken);
+if (!meRes.ok) return Astro.redirect("/");
+const user: User = await meRes.json();
+
+const layoutRes = await serverFetch("/api/me/layout", sessionToken);
+const layoutData = layoutRes.ok
+  ? await layoutRes.json()
+  : { ui_config: user.ui_config };
+const uiConfig = layoutData.ui_config || user.ui_config;
+
+---
+
+<DashboardLayout title="UI Editor — DevUsagi" user={user} activeTab="ui-editor">
+  <div class="flex flex-col h-full">
+    <div class="px-7 pt-6 pb-0 flex-shrink-0">
+      <h2 class="text-xl font-semibold text-[#f0f0ee] mb-1">UI Editor</h2>
+      <p class="text-[13px] text-[#8a8a85]">
+        Design your profile grid. Use <code
+          class="text-[#00ff80] bg-[#00ff80]/10 px-1 rounded">stack</code
+        > for list or <code class="text-[#00ff80] bg-[#00ff80]/10 px-1 rounded"
+          >tabs</code
+        > for categories.
+      </p>
+    </div>
+
+    <div class="flex flex-1 min-h-0 mt-4">
+      <!-- JSON Editor (Monaco React) -->
+      <UIMonacoEditor client:only="react" initialUI={uiConfig} username={user.username} />
+
+      <!-- Live Preview (iframe) -->
+      <div class="flex flex-col flex-shrink-0" style="width:460px">
+        <div
+          class="flex items-center justify-between px-[14px] py-2 bg-[rgba(255,255,255,0.02)] border-b border-[rgba(255,255,255,0.06)] font-mono text-[11px] text-[#555550] flex-shrink-0"
+        >
+          <span class="flex items-center gap-2">
+            <svg
+              width="11"
+              height="11"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              ><rect x="2" y="3" width="20" height="14" rx="2"></rect><line
+                x1="8"
+                y1="21"
+                x2="16"
+                y2="21"></line><line x1="12" y1="17" x2="12" y2="21"
+              ></line></svg
+            >
+            live preview
+          </span>
+          <span
+            id="preview-dot"
+            class="w-[6px] h-[6px] rounded-full bg-[#00ff80] inline-block animate-pulse"
+          ></span>
+        </div>
+        <div class="flex-1 relative overflow-hidden bg-[#0a0a0f]">
+          <iframe
+            id="preview-iframe"
+            src={`/@${user.username}`}
+            class="w-full h-full border-0 origin-top-left"
+            style="width: 700px; height: 100%; transform: scale(0.514); transform-origin: top left;"
+            sandbox="allow-scripts allow-same-origin"></iframe>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // ── Preview scaling ──────────────────────────────────────
+    function scalePreview() {
+      const iframe = document.getElementById("preview-iframe") as HTMLIFrameElement;
+      if (!iframe) return;
+      const container = iframe.parentElement!;
+      const scale = container.clientWidth / 700;
+      iframe.style.transform = `scale(${scale})`;
+      iframe.style.width = "700px";
+      iframe.style.height = `${container.clientHeight / scale}px`;
+    }
+    window.addEventListener("resize", scalePreview);
+    setTimeout(scalePreview, 100);
+  </script>
+</DashboardLayout>

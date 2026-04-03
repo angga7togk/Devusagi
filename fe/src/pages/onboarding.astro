@@ -1,0 +1,509 @@
+---
+export const prerender = false;
+import Layout from '../layouts/Layout.astro';
+import { serverFetch } from '../lib/api';
+import type { User } from '../lib/api';
+
+const sessionToken = Astro.cookies.get('session_token')?.value;
+if (!sessionToken) return Astro.redirect('/');
+
+const meRes = await serverFetch('/api/me', sessionToken);
+if (!meRes.ok) return Astro.redirect('/');
+const user: User = await meRes.json();
+
+// If user already has blocks, skip onboarding
+if (user.layout_config.length > 0) return Astro.redirect('/dashboard');
+
+const pc = user.profile_config;
+const githubAvatar = `https://github.com/${user.github_username}.png`;
+---
+
+<Layout title="Welcome to DevUsagi 🐇">
+<!-- BG grid decoration -->
+<div class="fixed inset-0 pointer-events-none z-0">
+	<div class="absolute inset-0" style="background-image: linear-gradient(rgba(0,255,128,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0,255,128,0.03) 1px, transparent 1px); background-size: 60px 60px;"></div>
+	<div class="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] rounded-full opacity-10" style="background: radial-gradient(ellipse, #00ff80 0%, transparent 70%); filter: blur(60px);"></div>
+</div>
+
+<div class="relative z-10 min-h-dvh flex flex-col">
+	<!-- Top bar -->
+	<div class="flex items-center justify-between px-6 py-4 border-b border-white/5">
+		<div class="flex items-center gap-2 font-mono text-sm font-bold text-[#00ff80]">
+			<div class="w-7 h-7 rounded-full bg-[#00ff80] flex items-center justify-center text-[#0a0a0f] text-sm">🐇</div>
+			dev<span class="text-[#00ff80]/40">/</span>usagi
+		</div>
+		<div class="font-mono text-xs text-[#555550]">setup · <span class="text-[#00ff80]" id="step-indicator">1</span> / 3</div>
+	</div>
+
+	<!-- Main -->
+	<div class="flex-1 flex items-start justify-center px-4 py-10">
+		<div class="w-full max-w-2xl">
+
+			<!-- Step 1: Profile -->
+			<div class="step-panel" id="step-1">
+				<!-- Header -->
+				<div class="text-center mb-10">
+					<div class="inline-flex items-center gap-2 font-mono text-xs text-[#00cc66] bg-[#00ff80]/8 border border-[#00ff80]/15 rounded-full px-3 py-1 mb-5">
+						<span class="w-1.5 h-1.5 rounded-full bg-[#00ff80] animate-pulse inline-block"></span>
+						step 1 of 3
+					</div>
+					<h1 class="text-3xl font-semibold text-[#f0f0ee] mb-2">
+						Welcome, <span class="text-[#00ff80]">{pc.name || user.username}</span> 👋
+					</h1>
+					<p class="text-sm text-[#8a8a85] max-w-md mx-auto leading-relaxed">
+						Let's set up your dev profile. This is what people see when they visit
+						<span class="font-mono text-[#00cc66]">devusagi.com/@{user.username}</span>
+					</p>
+				</div>
+
+				<!-- Profile preview card -->
+				<div class="rounded-2xl border border-white/6 bg-white/2 p-6 mb-8">
+					<div class="flex items-start gap-4 mb-6">
+						<div class="relative flex-shrink-0">
+							<img id="preview-avatar" src={githubAvatar} alt="avatar"
+								class="w-20 h-20 rounded-full border-2 border-[#00ff80]/30 bg-white/5" />
+							<div class="absolute bottom-1 right-1 w-3.5 h-3.5 rounded-full bg-[#00ff80] border-2 border-[#0a0a0f] animate-pulse"></div>
+						</div>
+						<div class="flex-1 min-w-0">
+							<div id="preview-name" class="text-xl font-semibold text-[#f0f0ee] mb-0.5">{pc.name || user.username}</div>
+							<div class="font-mono text-sm text-[#00ff80] mb-2">@{user.username}</div>
+							<div id="preview-bio" class="text-sm text-[#8a8a85] leading-relaxed">{pc.bio || 'Your bio will appear here…'}</div>
+							<div id="preview-tags" class="flex flex-wrap gap-1.5 mt-3">
+								{pc.tags?.map(t => <span class="font-mono text-[10px] text-[#00cc66] bg-[#00ff80]/8 border border-[#00ff80]/15 rounded px-2 py-0.5">{t}</span>)}
+							</div>
+						</div>
+					</div>
+					<div class="flex items-center justify-between text-xs font-mono border-t border-white/5 pt-4">
+						<span class="text-[#444440]">github.com/{user.github_username}</span>
+						<span class="text-[#00ff80]/50 flex items-center gap-1.5">
+							<span class="w-1 h-1 rounded-full bg-[#00ff80]/50 inline-block"></span>
+							live preview
+						</span>
+					</div>
+				</div>
+
+				<!-- Form -->
+				<div class="space-y-5">
+					<div>
+						<label class="block font-mono text-[11px] text-[#555550] uppercase tracking-wider mb-2">Display Name</label>
+						<input id="f-name" type="text" value={pc.name || user.username}
+							class="w-full bg-white/3 border border-white/8 rounded-lg px-4 py-3 text-[#e2e2e0] text-sm outline-none transition-colors focus:border-[#00ff80]/40 focus:bg-white/5 placeholder:text-[#444440]"
+							placeholder="Your name" />
+					</div>
+					<div>
+						<label class="block font-mono text-[11px] text-[#555550] uppercase tracking-wider mb-2">Bio</label>
+						<textarea id="f-bio" rows="2"
+							class="w-full bg-white/3 border border-white/8 rounded-lg px-4 py-3 text-[#e2e2e0] text-sm outline-none transition-colors focus:border-[#00ff80]/40 focus:bg-white/5 placeholder:text-[#444440] resize-none"
+							placeholder="Fullstack dev. Building things with TypeScript and Bun.">{pc.bio || ''}</textarea>
+					</div>
+					<div>
+						<label class="block font-mono text-[11px] text-[#555550] uppercase tracking-wider mb-2">Tags <span class="text-[#444440] normal-case">— press Enter to add</span></label>
+						<div id="tags-container" class="flex flex-wrap gap-1.5 mb-2">
+							{pc.tags?.map(t => (
+								<span class="ob-tag font-mono text-[10px] text-[#00cc66] bg-[#00ff80]/8 border border-[#00ff80]/15 rounded px-2 py-1 flex items-center gap-1.5 cursor-pointer hover:border-red-500/40 hover:text-red-400/70 transition-colors" data-tag={t}>
+									{t} <span class="opacity-60">×</span>
+								</span>
+							))}
+						</div>
+						<input id="f-tag" type="text"
+							class="w-full bg-white/3 border border-white/8 rounded-lg px-4 py-2.5 text-[#e2e2e0] text-sm font-mono outline-none transition-colors focus:border-[#00ff80]/40 placeholder:text-[#444440]"
+							placeholder="typescript · bun · indonesia" />
+					</div>
+					<div>
+						<label class="block font-mono text-[11px] text-[#555550] uppercase tracking-wider mb-2">Custom Avatar URL <span class="text-[#444440] normal-case">— optional, leave blank to use GitHub avatar</span></label>
+						<input id="f-avatar" type="text"
+							class="w-full bg-white/3 border border-white/8 rounded-lg px-4 py-3 text-[#e2e2e0] text-sm font-mono outline-none transition-colors focus:border-[#00ff80]/40 placeholder:text-[#444440]"
+							placeholder="https://example.com/avatar.jpg" />
+					</div>
+					<div>
+						<label class="block font-mono text-[11px] text-[#555550] uppercase tracking-wider mb-2">Accent Color</label>
+						<div class="flex items-center gap-3">
+							<div class="flex gap-2 flex-wrap">
+								{['#00ff80','#f472b6','#60a5fa','#fb923c','#a78bfa','#34d399','#fbbf24'].map(color => (
+									<button class="color-swatch w-7 h-7 rounded-full border-2 transition-all hover:scale-110"
+										style={`background:${color}; border-color: ${color}40`}
+										data-color={color}></button>
+								))}
+							</div>
+							<input id="f-accent" type="color" value="#00ff80"
+								class="w-8 h-8 rounded-lg border border-white/10 cursor-pointer bg-transparent" />
+							<span id="accent-hex" class="font-mono text-sm text-[#00ff80]">#00ff80</span>
+						</div>
+					</div>
+				</div>
+
+				<div class="flex justify-end mt-8">
+					<button id="btn-next-1" class="flex items-center gap-2 bg-[#00ff80] text-[#0a0a0f] font-mono text-sm font-bold px-6 py-3 rounded-lg transition-all hover:bg-[#00e870] hover:translate-y-[-1px] active:translate-y-0">
+						Continue <span>→</span>
+					</button>
+				</div>
+			</div>
+
+			<!-- Step 2: Integrations -->
+			<div class="step-panel hidden" id="step-2">
+				<div class="text-center mb-8">
+					<div class="inline-flex items-center gap-2 font-mono text-xs text-[#00cc66] bg-[#00ff80]/8 border border-[#00ff80]/15 rounded-full px-3 py-1 mb-5">
+						<span class="w-1.5 h-1.5 rounded-full bg-[#00ff80] animate-pulse inline-block"></span>
+						step 2 of 3
+					</div>
+					<h2 class="text-2xl font-semibold text-[#f0f0ee] mb-2">Connect your integrations</h2>
+					<p class="text-sm text-[#8a8a85]">All optional — you can add these later too.</p>
+				</div>
+
+				<div class="space-y-4 mb-8">
+					<!-- WakaTime -->
+					<div class="rounded-xl border border-white/6 bg-white/2 p-5 transition-colors hover:border-[#00ff80]/15">
+						<div class="flex items-start gap-4">
+							<div class="w-10 h-10 rounded-lg bg-[#00ff80]/8 border border-[#00ff80]/15 flex items-center justify-center text-xl flex-shrink-0">⏱️</div>
+							<div class="flex-1">
+								<div class="flex items-center gap-2 mb-1">
+									<span class="text-sm font-medium text-[#d0d0cc]">WakaTime</span>
+									<span class="font-mono text-[10px] text-[#00ff80] bg-[#00ff80]/8 border border-[#00ff80]/15 rounded px-1.5 py-0.5">killer feature</span>
+								</div>
+								<p class="text-xs text-[#555550] mb-3">Show your coding hours and top languages. The stat Linktree doesn't have.</p>
+								<input id="ob-waka" type="password"
+									class="w-full bg-white/3 border border-white/8 rounded-lg px-3 py-2 text-[#c0c0bb] text-xs font-mono outline-none transition-colors focus:border-[#00ff80]/40 placeholder:text-[#444440]"
+									placeholder="waka_tok_xxxxxxxxxxxxxxxx" autocomplete="off" />
+								<a href="https://wakatime.com/settings/api-key" target="_blank" class="text-[10px] font-mono text-[#444440] hover:text-[#00ff80] transition-colors mt-1.5 inline-block">Get your API key ↗</a>
+							</div>
+						</div>
+					</div>
+
+					<!-- Dev.to -->
+					<div class="rounded-xl border border-white/6 bg-white/2 p-5 transition-colors hover:border-[#00ff80]/15">
+						<div class="flex items-start gap-4">
+							<div class="w-10 h-10 rounded-lg bg-[#00ff80]/8 border border-[#00ff80]/15 flex items-center justify-center text-xl flex-shrink-0">📝</div>
+							<div class="flex-1">
+								<div class="text-sm font-medium text-[#d0d0cc] mb-1">Dev.to</div>
+								<p class="text-xs text-[#555550] mb-3">Auto-sync your articles. No copy-paste.</p>
+								<div class="flex items-center">
+									<span class="font-mono text-xs text-[#555550] bg-white/3 border border-white/8 border-r-0 rounded-l-lg px-3 py-2">dev.to/</span>
+									<input id="ob-devto" type="text"
+										class="flex-1 bg-white/3 border border-white/8 rounded-r-lg px-3 py-2 text-[#c0c0bb] text-xs font-mono outline-none transition-colors focus:border-[#00ff80]/40 placeholder:text-[#444440]"
+										placeholder="yourusername" />
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<!-- Hashnode -->
+					<div class="rounded-xl border border-white/6 bg-white/2 p-5 transition-colors hover:border-[#00ff80]/15">
+						<div class="flex items-start gap-4">
+							<div class="w-10 h-10 rounded-lg bg-[#00ff80]/8 border border-[#00ff80]/15 flex items-center justify-center text-xl flex-shrink-0">🟣</div>
+							<div class="flex-1">
+								<div class="text-sm font-medium text-[#d0d0cc] mb-1">Hashnode</div>
+								<p class="text-xs text-[#555550] mb-3">Connect your Hashnode blog for auto-sync.</p>
+								<div class="flex items-center">
+									<span class="font-mono text-xs text-[#555550] bg-white/3 border border-white/8 border-r-0 rounded-l-lg px-3 py-2">hashnode.com/@</span>
+									<input id="ob-hashnode" type="text"
+										class="flex-1 bg-white/3 border border-white/8 rounded-r-lg px-3 py-2 text-[#c0c0bb] text-xs font-mono outline-none transition-colors focus:border-[#00ff80]/40 placeholder:text-[#444440]"
+										placeholder="yourusername" />
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="flex items-center justify-between">
+					<button id="btn-back-2" class="font-mono text-xs text-[#555550] hover:text-[#8a8a85] transition-colors">← Back</button>
+					<button id="btn-next-2" class="flex items-center gap-2 bg-[#00ff80] text-[#0a0a0f] font-mono text-sm font-bold px-6 py-3 rounded-lg transition-all hover:bg-[#00e870] hover:translate-y-[-1px]">
+						Continue <span>→</span>
+					</button>
+				</div>
+			</div>
+
+			<!-- Step 3: Pick starter blocks -->
+			<div class="step-panel hidden" id="step-3">
+				<div class="text-center mb-8">
+					<div class="inline-flex items-center gap-2 font-mono text-xs text-[#00cc66] bg-[#00ff80]/8 border border-[#00ff80]/15 rounded-full px-3 py-1 mb-5">
+						<span class="w-1.5 h-1.5 rounded-full bg-[#00ff80] animate-pulse inline-block"></span>
+						step 3 of 3
+					</div>
+					<h2 class="text-2xl font-semibold text-[#f0f0ee] mb-2">Add blocks to your page</h2>
+					<p class="text-sm text-[#8a8a85]">Select the sections you want. You can always add more later.</p>
+				</div>
+
+				<div class="grid grid-cols-2 gap-3 mb-8" id="block-selector">
+					{[
+						{ type: 'github_stats', icon: '📊', label: 'GitHub Stats', desc: 'Stars, repos, followers', recommended: true },
+						{ type: 'github_contribs', icon: '📅', label: 'Contribution Graph', desc: 'Last year of commits', recommended: true },
+						{ type: 'github_pinned', icon: '📌', label: 'Pinned Repos', desc: 'Your best projects', recommended: true },
+						{ type: 'wakatime', icon: '⏱️', label: 'WakaTime', desc: 'Coding activity stats', recommended: false },
+						{ type: 'tech_stack', icon: '🔧', label: 'Tech Stack', desc: 'Your tools', recommended: false },
+						{ type: 'blog', icon: '✍️', label: 'Blog Posts', desc: 'Dev.to / Hashnode', recommended: false },
+					].map(b => (
+						<label class={`block-option rounded-xl border p-4 cursor-pointer transition-all hover:border-[#00ff80]/30 ${b.recommended ? 'border-[#00ff80]/20 bg-[#00ff80]/3' : 'border-white/6 bg-white/2'}`}
+							data-type={b.type}>
+							<input type="checkbox" class="sr-only" checked={b.recommended} data-type={b.type} />
+							<div class="flex items-start gap-3">
+								<span class="text-xl">{b.icon}</span>
+								<div class="flex-1">
+									<div class="flex items-center justify-between">
+										<span class="text-sm font-medium text-[#d0d0cc]">{b.label}</span>
+										{b.recommended && <span class="font-mono text-[9px] text-[#00ff80] bg-[#00ff80]/8 border border-[#00ff80]/15 rounded px-1.5">rec.</span>}
+									</div>
+									<p class="text-xs text-[#555550] mt-0.5">{b.desc}</p>
+								</div>
+								<div class="check-indicator w-4 h-4 rounded border border-white/15 flex items-center justify-center flex-shrink-0 mt-0.5 transition-all">
+									{b.recommended && <span class="text-[#0a0a0f] text-xs leading-none check-mark" style="display:block">✓</span>}
+								</div>
+							</div>
+						</label>
+					))}
+				</div>
+
+				<!-- Add a link block -->
+				<div class="rounded-xl border border-white/6 bg-white/2 p-5 mb-6">
+					<div class="flex items-center gap-2 mb-3">
+						<span class="text-base">🔗</span>
+						<span class="text-sm font-medium text-[#d0d0cc]">Add a link <span class="text-[#555550] font-normal text-xs">(optional)</span></span>
+					</div>
+					<div class="grid grid-cols-3 gap-2">
+						<input id="ob-link-icon" type="text" placeholder="🐙" value="🐙"
+							class="bg-white/3 border border-white/8 rounded-lg px-3 py-2 text-[#c0c0bb] text-sm font-mono outline-none transition-colors focus:border-[#00ff80]/40 text-center" />
+						<input id="ob-link-title" type="text" placeholder="Title"
+							class="bg-white/3 border border-white/8 rounded-lg px-3 py-2 text-[#c0c0bb] text-sm outline-none transition-colors focus:border-[#00ff80]/40 col-span-1 placeholder:text-[#444440]" />
+						<input id="ob-link-url" type="text" placeholder="https://..."
+							class="bg-white/3 border border-white/8 rounded-lg px-3 py-2 text-[#c0c0bb] text-sm font-mono outline-none transition-colors focus:border-[#00ff80]/40 col-span-1 placeholder:text-[#444440]" />
+					</div>
+				</div>
+
+				<div class="flex items-center justify-between">
+					<button id="btn-back-3" class="font-mono text-xs text-[#555550] hover:text-[#8a8a85] transition-colors">← Back</button>
+					<button id="btn-finish" class="flex items-center gap-2 bg-[#00ff80] text-[#0a0a0f] font-mono text-sm font-bold px-8 py-3 rounded-lg transition-all hover:bg-[#00e870] hover:translate-y-[-1px] disabled:opacity-50 disabled:cursor-not-allowed">
+						<span id="finish-label">Launch my profile 🚀</span>
+					</button>
+				</div>
+			</div>
+
+		</div>
+	</div>
+</div>
+</Layout>
+
+<script define:vars={{ githubUsername: user.github_username, username: user.username }}>
+let currentStep = 1;
+let tags = [...(document.querySelectorAll('.ob-tag') ? [] : [])];
+let accentColor = '#00ff80';
+
+// Read initial tags from DOM
+function readTagsFromDOM() {
+	return Array.from(document.querySelectorAll('.ob-tag')).map(el => el.dataset.tag);
+}
+tags = readTagsFromDOM();
+
+// ── Step navigation ────────────────────────────────────────
+function goToStep(n) {
+	document.querySelectorAll('.step-panel').forEach(p => p.classList.add('hidden'));
+	document.getElementById(`step-${n}`)?.classList.remove('hidden');
+	document.getElementById('step-indicator').textContent = n;
+	currentStep = n;
+	window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+document.getElementById('btn-next-1')?.addEventListener('click', () => {
+	updatePreview();
+	goToStep(2);
+});
+document.getElementById('btn-back-2')?.addEventListener('click', () => goToStep(1));
+document.getElementById('btn-next-2')?.addEventListener('click', () => goToStep(3));
+document.getElementById('btn-back-3')?.addEventListener('click', () => goToStep(2));
+
+// ── Live preview update ────────────────────────────────────
+function updatePreview() {
+	const name = document.getElementById('f-name').value || username;
+	const bio = document.getElementById('f-bio').value;
+	const avatarUrl = document.getElementById('f-avatar').value;
+
+	document.getElementById('preview-name').textContent = name;
+	document.getElementById('preview-bio').textContent = bio || 'Your bio will appear here…';
+
+	if (avatarUrl) {
+		const img = document.getElementById('preview-avatar');
+		img.src = avatarUrl;
+		img.onerror = () => { img.src = `https://github.com/${githubUsername}.png`; };
+	}
+
+	const tagsEl = document.getElementById('preview-tags');
+	tagsEl.innerHTML = tags.map(t =>
+		`<span class="font-mono text-[10px] text-[#00cc66] bg-[#00ff80]/8 border border-[#00ff80]/15 rounded px-2 py-0.5" style="border-color:${accentColor}22;color:${accentColor}cc">${t}</span>`
+	).join('');
+}
+
+// Debounced live update
+['f-name', 'f-bio', 'f-avatar'].forEach(id => {
+	document.getElementById(id)?.addEventListener('input', () => updatePreview());
+});
+
+// ── Tags ──────────────────────────────────────────────────
+function renderTags() {
+	const container = document.getElementById('tags-container');
+	container.innerHTML = tags.map(t => `
+		<span class="ob-tag font-mono text-[10px] text-[#00cc66] bg-[#00ff80]/8 border border-[#00ff80]/15 rounded px-2 py-1 flex items-center gap-1.5 cursor-pointer hover:border-red-500/40 hover:text-red-400/70 transition-colors" data-tag="${t}" style="border-color:${accentColor}22;color:${accentColor}cc">
+			${t} <span class="opacity-60">×</span>
+		</span>
+	`).join('');
+	container.querySelectorAll('.ob-tag').forEach(el => {
+		el.addEventListener('click', () => {
+			tags = tags.filter(t => t !== el.dataset.tag);
+			renderTags();
+			updatePreview();
+		});
+	});
+}
+
+document.getElementById('f-tag')?.addEventListener('keydown', (e) => {
+	if (e.key === 'Enter' || e.key === ',') {
+		e.preventDefault();
+		const val = e.target.value.trim().replace(/,/g, '').toLowerCase();
+		if (val && !tags.includes(val) && tags.length < 8) {
+			tags.push(val);
+			renderTags();
+			updatePreview();
+		}
+		e.target.value = '';
+	}
+});
+
+// ── Accent color ──────────────────────────────────────────
+document.querySelectorAll('.color-swatch').forEach(btn => {
+	btn.addEventListener('click', () => {
+		accentColor = btn.dataset.color;
+		document.getElementById('f-accent').value = accentColor;
+		document.getElementById('accent-hex').textContent = accentColor;
+		document.getElementById('accent-hex').style.color = accentColor;
+		updateAccentStyle();
+	});
+});
+
+document.getElementById('f-accent')?.addEventListener('input', (e) => {
+	accentColor = e.target.value;
+	document.getElementById('accent-hex').textContent = accentColor;
+	document.getElementById('accent-hex').style.color = accentColor;
+	updateAccentStyle();
+});
+
+function updateAccentStyle() {
+	document.documentElement.style.setProperty('--user-accent', accentColor);
+	updatePreview();
+}
+
+// ── Block selector (step 3) ────────────────────────────────
+document.querySelectorAll('.block-option').forEach(card => {
+	const checkbox = card.querySelector('input[type=checkbox]');
+	const checkIndicator = card.querySelector('.check-indicator');
+	const checkMark = card.querySelector('.check-mark');
+
+	function updateStyle() {
+		if (checkbox.checked) {
+			card.classList.remove('border-white/6', 'bg-white/2');
+			card.classList.add('border-[#00ff80]/30', 'bg-[#00ff80]/5');
+			checkIndicator.style.background = accentColor;
+			checkIndicator.style.borderColor = accentColor;
+			if (!checkMark) {
+				checkIndicator.innerHTML = '<span class="text-[#0a0a0f] text-xs leading-none">✓</span>';
+			}
+		} else {
+			card.classList.add('border-white/6', 'bg-white/2');
+			card.classList.remove('border-[#00ff80]/30', 'bg-[#00ff80]/5');
+			checkIndicator.style.background = '';
+			checkIndicator.style.borderColor = '';
+			checkIndicator.innerHTML = '';
+		}
+	}
+
+	// Init
+	updateStyle();
+
+	card.addEventListener('click', () => {
+		checkbox.checked = !checkbox.checked;
+		updateStyle();
+	});
+});
+
+// ── Finish ────────────────────────────────────────────────
+document.getElementById('btn-finish')?.addEventListener('click', async () => {
+	const btn = document.getElementById('btn-finish');
+	const label = document.getElementById('finish-label');
+	btn.disabled = true;
+	label.textContent = 'Saving…';
+
+	try {
+		// 1. Save profile config
+		const profileConfig = {
+			name: document.getElementById('f-name').value || username,
+			bio: document.getElementById('f-bio').value || '',
+			avatar: document.getElementById('f-avatar').value || null,
+			banner: null,
+			tags,
+			theme: { primary: accentColor, mode: 'dark' },
+		};
+		await fetch('/api/me/profile-config', {
+			method: 'PUT',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify(profileConfig),
+		});
+
+		// 2. Save integrations
+		const integrations = {};
+		const waka = document.getElementById('ob-waka').value;
+		const devto = document.getElementById('ob-devto').value;
+		const hashnode = document.getElementById('ob-hashnode').value;
+		if (waka) integrations.wakatime_api_key = waka;
+		if (devto) integrations.devto_username = devto;
+		if (hashnode) integrations.hashnode_username = hashnode;
+		if (Object.keys(integrations).length > 0) {
+			await fetch('/api/me/integrations', {
+				method: 'PUT',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify(integrations),
+			});
+		}
+
+		// 3. Build layout blocks
+		const layout = [];
+
+		// Selected blocks
+		document.querySelectorAll('.block-option input[type=checkbox]:checked').forEach(cb => {
+			const type = cb.dataset.type;
+			const block = { id: crypto.randomUUID(), type };
+			if (type === 'blog') {
+				block.source = devto && hashnode ? 'both' : devto ? 'devto' : 'hashnode';
+				if (!devto && !hashnode) return; // skip if no blog connected
+			}
+			if (type === 'wakatime' && !waka) return; // skip if no wakatime key
+			layout.push(block);
+		});
+
+		// Link block
+		const linkTitle = document.getElementById('ob-link-title').value;
+		const linkUrl = document.getElementById('ob-link-url').value;
+		const linkIcon = document.getElementById('ob-link-icon').value || '🔗';
+		if (linkTitle && linkUrl) {
+			layout.push({ id: crypto.randomUUID(), type: 'link', title: linkTitle, url: linkUrl, icon: linkIcon });
+		}
+
+		if (layout.length > 0) {
+			await fetch('/api/me/layout', {
+				method: 'PUT',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ layout }),
+			});
+		}
+
+		// Done! Redirect to profile
+		window.location.href = `/@${username}`;
+	} catch (err) {
+		console.error(err);
+		btn.disabled = false;
+		label.textContent = 'Launch my profile 🚀';
+	}
+});
+
+// Init tags
+renderTags();
+</script>
+
+<style>
+.block-option input[type=checkbox] { position: absolute; opacity: 0; width: 0; height: 0; }
+</style>
