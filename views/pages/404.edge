@@ -1,0 +1,15 @@
+@layout.app({ title: '404 — DevUsagi' })
+
+  @slot('main')
+
+<div style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;text-align:center;gap:12px;">
+  <div style="font-size:14px;color:#00ff80;margin-bottom:12px;font-family:'JetBrains Mono',monospace;">🐇 dev/usagi</div>
+  <div style="font-size:96px;font-weight:700;color:rgba(0,255,128,0.15);line-height:1;font-family:'JetBrains Mono',monospace;">404</div>
+  <h1 style="font-size:24px;font-weight:600;color:#f0f0ee;margin:0;">Profile not found</h1>
+  <p style="font-size:15px;color:#8a8a85;margin:0;">This username doesn't exist (yet).</p>
+  <a href="/" style="font-size:13px;color:#8a8a85;border:1px solid rgba(255,255,255,0.08);border-radius:6px;padding:8px 16px;margin-top:8px;text-decoration:none;font-family:'JetBrains Mono',monospace;transition:all 0.15s;" onmouseover="this.style.borderColor='rgba(0,255,128,0.3)';this.style.color='#00ff80';" onmouseout="this.style.borderColor='rgba(255,255,255,0.08)';this.style.color='#8a8a85';">← Back home</a>
+</div>
+
+  @endslot
+
+@end

@@ -1,0 +1,166 @@
+{
+  "presets": [
+    {
+      "id": "developer",
+      "label": "Developer",
+      "description": "Tampilan lengkap buat dev — stats, kontribusi, pinned repos",
+      "icon": "💻",
+      "ui_mode": "tabs",
+      "tabs": [
+        {
+          "name": "Overview",
+          "icon": "home",
+          "layout": [
+            { "id": "ph", "type": "profile_header", "cols": 4, "data": {} },
+            { "id": "gs", "type": "github_stats", "cols": 4, "data": {} },
+            { "id": "gc", "type": "github_contribs", "cols": 4, "data": {} }
+          ]
+        },
+        {
+          "name": "Projects",
+          "icon": "bookmark",
+          "layout": [
+            { "id": "gp", "type": "github_pinned", "cols": 4, "data": {} }
+          ]
+        },
+        {
+          "name": "Stack",
+          "icon": "code",
+          "layout": [
+            { "id": "ts", "type": "tech_stack", "cols": 4, "data": { "items": [] } },
+            { "id": "wk", "type": "wakatime", "cols": 4, "data": {} }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pamer",
+      "label": "Pamer",
+      "description": "Gaya pamer skill dan stats — buat flex ke recruiter",
+      "icon": "🏆",
+      "ui_mode": "stack",
+      "layout": [
+        { "id": "ph", "type": "profile_header", "cols": 4, "data": {} },
+        { "id": "gs", "type": "github_stats", "cols": 4, "data": {} },
+        { "id": "wk", "type": "wakatime", "cols": 2, "data": {} },
+        { "id": "ts", "type": "tech_stack", "cols": 2, "data": { "items": [] } },
+        { "id": "gc", "type": "github_contribs", "cols": 4, "data": {} },
+        { "id": "gp", "type": "github_pinned", "cols": 4, "data": {} }
+      ]
+    },
+    {
+      "id": "designer",
+      "label": "Designer",
+      "description": "Showcase design work — dengan tabs untuk portfolio Figma & social",
+      "icon": "🎨",
+      "ui_mode": "tabs",
+      "tabs": [
+        {
+          "name": "Intro",
+          "icon": "user",
+          "layout": [
+            { "id": "ph", "type": "profile_header", "cols": 4, "data": {} },
+            { "id": "tx", "type": "text", "cols": 4, "data": { "content": "Halo! Aku seorang designer yang suka bikin UI yang cantik dan UX yang nyaman. Lagi open buat freelance!" } }
+          ]
+        },
+        {
+          "name": "Portfolio",
+          "icon": "image",
+          "layout": [
+            { "id": "img1", "type": "image_block", "cols": 2, "data": { "url": "", "caption": "Design 1" } },
+            { "id": "img2", "type": "image_block", "cols": 2, "data": { "url": "", "caption": "Design 2" } }
+          ]
+        },
+        {
+          "name": "Links",
+          "icon": "link",
+          "layout": [
+            { "id": "lk1", "type": "link", "cols": 4, "data": { "title": "Figma Portfolio", "url": "https://figma.com/@yourusername", "icon": "lucide:figma" } },
+            { "id": "lk2", "type": "link", "cols": 4, "data": { "title": "Behance", "url": "https://behance.net/yourusername", "icon": "lucide:palette" } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "blogger",
+      "label": "Blogger",
+      "description": "Fokus ke konten — artikel, tulisan, dan social links",
+      "icon": "✍️",
+      "ui_mode": "tabs",
+      "tabs": [
+        {
+          "name": "Tentang",
+          "icon": "user",
+          "layout": [
+            { "id": "ph", "type": "profile_header", "cols": 4, "data": {} },
+            { "id": "tx", "type": "text", "cols": 4, "data": { "content": "Suka nulis tentang teknologi, produktivitas, dan hal-hal random lainnya." } }
+          ]
+        },
+        {
+          "name": "Artikel",
+          "icon": "pen-tool",
+          "layout": [
+            { "id": "bl", "type": "blog", "cols": 4, "data": { "source": "devto" } }
+          ]
+        },
+        {
+          "name": "Links",
+          "icon": "link",
+          "layout": [
+            { "id": "lk1", "type": "link", "cols": 4, "data": { "title": "Blog", "url": "https://yourblog.dev", "icon": "lucide:globe" } }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "minimalis",
+      "label": "Minimalis",
+      "description": "Bersih, simple, to the point — cuma profil dan links penting",
+      "icon": "⚡",
+      "ui_mode": "stack",
+      "layout": [
+        { "id": "ph", "type": "profile_header", "cols": 4, "data": {} },
+        { "id": "lk1", "type": "link", "cols": 4, "data": { "title": "GitHub", "url": "https://github.com/yourusername", "icon": "lucide:github" } },
+        { "id": "lk2", "type": "link", "cols": 4, "data": { "title": "Twitter / X", "url": "https://twitter.com/yourusername", "icon": "lucide:twitter" } }
+      ]
+    },
+    {
+      "id": "open_source",
+      "label": "Open Source",
+      "description": "Buat maintainer — tampilkan proyek, kontribusi, dan npm packages",
+      "icon": "🌐",
+      "ui_mode": "tabs",
+      "tabs": [
+        {
+          "name": "Profile",
+          "icon": "user",
+          "layout": [
+            { "id": "ph", "type": "profile_header", "cols": 4, "data": {} },
+            { "id": "gs", "type": "github_stats", "cols": 4, "data": {} }
+          ]
+        },
+        {
+          "name": "Projects",
+          "icon": "bookmark",
+          "layout": [
+            { "id": "gp", "type": "github_pinned", "cols": 4, "data": {} }
+          ]
+        },
+        {
+          "name": "NPM",
+          "icon": "package",
+          "layout": [
+            { "id": "npm1", "type": "npm_package", "cols": 2, "data": { "package_name": "" } }
+          ]
+        },
+        {
+          "name": "Activity",
+          "icon": "activity",
+          "layout": [
+            { "id": "gc", "type": "github_contribs", "cols": 4, "data": {} }
+          ]
+        }
+      ]
+    }
+  ]
+}

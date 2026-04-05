@@ -1,0 +1,307 @@
+@layout.dashboard({ user, activeTab: 'ui-editor', title: 'UI Editor — DevUsagi' })
+
+  @slot('content')
+
+<div class="flex flex-col h-full">
+  <div class="px-7 pt-6 pb-0 flex-shrink-0">
+    <h2 class="text-xl font-semibold text-[#f0f0ee] mb-1">UI Editor</h2>
+    <p class="text-[13px] text-[#8a8a85]">
+      Design your profile grid. Use <code class="text-[#00ff80] bg-[#00ff80]/10 px-1 rounded">stack</code>
+      for list or <code class="text-[#00ff80] bg-[#00ff80]/10 px-1 rounded">tabs</code> for categories.
+    </p>
+  </div>
+
+  <div class="flex flex-1 min-h-0 mt-4">
+
+    <!-- Monaco Editor Panel -->
+    <div class="flex-1 flex flex-col border-r border-[rgba(255,255,255,0.06)]">
+      <!-- Toolbar -->
+      <div class="flex items-center justify-between px-3 py-2 bg-[rgba(255,255,255,0.02)] border-b border-[rgba(255,255,255,0.06)] flex-shrink-0">
+        <span class="font-mono text-[11px] text-[#555550] flex items-center gap-1">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+          </svg>
+          ui_config.json
+        </span>
+        <div class="flex gap-2">
+          <button id="btn-add-block"
+            class="font-mono text-[11px] text-[#8a8a85] border border-[rgba(255,255,255,0.08)] rounded px-[10px] py-1 cursor-pointer transition-all duration-150 bg-transparent hover:border-[rgba(0,255,128,0.3)] hover:text-[#00ff80] flex items-center gap-1">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            Add Block
+          </button>
+          <button id="btn-save"
+            class="font-mono text-[11px] font-bold bg-[#00ff80] text-[#0a0a0f] border border-[#00ff80] rounded px-[10px] py-1 cursor-pointer transition-all duration-150 hover:bg-[#00e870] flex items-center gap-1">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+              <polyline points="17 21 17 13 7 13 7 21" /><polyline points="7 3 7 8 15 8" />
+            </svg>
+            Save
+          </button>
+        </div>
+      </div>
+
+      <!-- Editor container -->
+      <div id="monaco-editor-container" class="flex-1 min-h-0"></div>
+
+      <!-- Status bar -->
+      <div id="editor-status" class="h-6 px-3 font-mono text-[11px] flex items-center bg-[rgba(255,255,255,0.02)] border-t border-[rgba(255,255,255,0.06)] flex-shrink-0 text-[#555550]"></div>
+    </div>
+
+    <!-- Live Preview -->
+    <div class="flex flex-col flex-shrink-0" style="width:460px">
+      <div class="flex items-center justify-between px-[14px] py-2 bg-[rgba(255,255,255,0.02)] border-b border-[rgba(255,255,255,0.06)] font-mono text-[11px] text-[#555550] flex-shrink-0">
+        <span class="flex items-center gap-2">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="3" width="20" height="14" rx="2"></rect>
+            <line x1="8" y1="21" x2="16" y2="21"></line>
+            <line x1="12" y1="17" x2="12" y2="21"></line>
+          </svg>
+          live preview
+        </span>
+        <span id="preview-dot" class="w-[6px] h-[6px] rounded-full bg-[#00ff80] inline-block animate-pulse"></span>
+      </div>
+      <div class="flex-1 relative overflow-hidden bg-[#0a0a0f]">
+        <iframe
+          id="preview-iframe"
+          src="/{{ '@' + user.username }}"
+          class="w-full h-full border-0 origin-top-left"
+          style="width: 700px; height: 100%; transform: scale(0.514); transform-origin: top left;"
+          sandbox="allow-scripts allow-same-origin"></iframe>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Block Picker Modal -->
+<div id="block-picker-modal" style="display:none;" class="fixed inset-0 bg-black/70 z-[200] items-center justify-center flex">
+  <div class="bg-[#0d0d12] border border-[rgba(255,255,255,0.12)] rounded-xl w-[560px] max-h-[80vh] overflow-y-auto">
+    <div class="flex justify-between items-center px-5 py-4 border-b border-[rgba(255,255,255,0.06)]">
+      <h3 class="text-base font-semibold text-[#f0f0ee]">Add Block</h3>
+      <button id="close-picker" class="text-[#555550] cursor-pointer bg-transparent border-0 p-1 rounded transition-all hover:text-[#f0f0ee] hover:bg-[rgba(255,255,255,0.06)]">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+    </div>
+    <div class="grid grid-cols-3 gap-2 p-4" id="block-picker-grid"></div>
+  </div>
+</div>
+
+<!-- Toast notification -->
+<div id="toast" style="display:none;position:fixed;bottom:20px;left:20px;z-index:9999;" class="bg-[#0d0d12] border border-[rgba(255,255,255,0.12)] rounded-lg px-4 py-3 font-mono text-[12px] flex items-center gap-2 shadow-xl">
+  <span id="toast-msg"></span>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.44.0/min/vs/loader.js"></script>
+<script>
+(function() {
+  var uiConfig = {{{ uiConfig }}};
+  var username = '{{ user.username }}';
+
+  var BLOCK_TYPES = [
+    { type: 'profile_header', icon: 'user', label: 'Profile Header', desc: 'Avatar, name, bio, tags' },
+    { type: 'github_stats', icon: 'bar-chart-2', label: 'GitHub Stats', desc: 'Stars, repos, followers' },
+    { type: 'github_contribs', icon: 'calendar', label: 'Contribution Graph', desc: 'Last year activity' },
+    { type: 'github_pinned', icon: 'bookmark', label: 'Pinned Repos', desc: 'Your pinned projects' },
+    { type: 'wakatime', icon: 'clock', label: 'WakaTime', desc: 'Coding hours & languages' },
+    { type: 'tech_stack', icon: 'code', label: 'Tech Stack', desc: 'Your tools & technologies' },
+    { type: 'link', icon: 'link', label: 'Link', desc: 'Any URL with title & icon' },
+    { type: 'blog', icon: 'pen-tool', label: 'Blog Posts', desc: 'Dev.to or Hashnode articles' },
+    { type: 'spotify', icon: 'music', label: 'Spotify Track', desc: 'Embed a song or podcast' },
+    { type: 'text', icon: 'type', label: 'Text / Heading', desc: 'Custom text or markdown' },
+    { type: 'image_block', icon: 'image', label: 'Image', desc: 'Showcase your art' },
+  ];
+
+  var BLOCK_DEFAULTS = {
+    profile_header: { type: 'profile_header', cols: 4, data: { name: 'Your Name', bio: 'Bio' } },
+    github_stats: { type: 'github_stats', cols: 2, data: {} },
+    github_contribs: { type: 'github_contribs', cols: 2, data: {} },
+    github_pinned: { type: 'github_pinned', cols: 4, data: {} },
+    wakatime: { type: 'wakatime', cols: 2, data: {} },
+    tech_stack: { type: 'tech_stack', cols: 2, data: { items: [] } },
+    link: { type: 'link', cols: 2, data: { title: 'Link', url: 'https://', icon: 'lucide:link' } },
+    blog: { type: 'blog', cols: 4, data: { source: 'devto' } },
+    spotify: { type: 'spotify', cols: 4, data: { track_id: '' } },
+    text: { type: 'text', cols: 4, data: { content: 'Hello' } },
+    image_block: { type: 'image_block', cols: 2, data: { url: '', caption: '' } },
+  };
+
+  // Build block picker
+  var pickerGrid = document.getElementById('block-picker-grid');
+  if (pickerGrid) {
+    BLOCK_TYPES.forEach(function(bt) {
+      var btn = document.createElement('button');
+      btn.className = 'flex flex-col items-start bg-[rgba(255,255,255,0.02)] border border-[rgba(255,255,255,0.06)] rounded-lg p-[14px] cursor-pointer transition-all duration-150 text-left hover:border-[rgba(0,255,128,0.25)] hover:bg-[rgba(0,255,128,0.04)]';
+      btn.innerHTML = '<span class="text-[#00ff80] mb-[6px]"><i data-lucide="' + bt.icon + '" class="w-5 h-5"></i></span><span class="text-[13px] font-medium text-[#d0d0cc] mb-[3px]">' + bt.label + '</span><span class="text-[11px] text-[#555550] leading-snug">' + bt.desc + '</span>';
+      btn.addEventListener('click', function() { addBlock(bt.type); });
+      pickerGrid.appendChild(btn);
+    });
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+  }
+
+  var modal = document.getElementById('block-picker-modal');
+  var openBtn = document.getElementById('btn-add-block');
+  var closeBtn = document.getElementById('close-picker');
+  if (openBtn) openBtn.addEventListener('click', function() { modal.style.display = 'flex'; });
+  if (closeBtn) closeBtn.addEventListener('click', function() { modal.style.display = 'none'; });
+  if (modal) modal.addEventListener('click', function(e) { if (e.target === modal) modal.style.display = 'none'; });
+
+  // Toast helper
+  function showToast(msg, color) {
+    var toast = document.getElementById('toast');
+    var toastMsg = document.getElementById('toast-msg');
+    if (!toast || !toastMsg) return;
+    toastMsg.textContent = msg;
+    toastMsg.style.color = color || '#f0f0ee';
+    toast.style.display = 'flex';
+    setTimeout(function() { toast.style.display = 'none'; }, 3000);
+  }
+
+  // Monaco editor setup
+  var editor = null;
+
+  require.config({ paths: { vs: 'https://cdn.jsdelivr.net/npm/monaco-editor@0.44.0/min/vs' } });
+  require(['vs/editor/editor.main'], function(monaco) {
+    // Register JSON schema
+    monaco.languages.json.jsonDefaults.setDiagnosticsOptions({
+      validate: true,
+      schemas: [{
+        uri: 'json://devusagi/ui_config.json',
+        fileMatch: ['*'],
+        schema: {
+          type: 'object',
+          required: ['ui_mode'],
+          properties: {
+            theme: { type: 'string' },
+            ui_mode: { type: 'string', enum: ['stack', 'tabs'] },
+            layout: { type: 'array' },
+            tabs: { type: 'array' },
+            active_tab: { type: 'string' },
+          },
+        },
+      }],
+    });
+
+    monaco.editor.defineTheme('devusagi', {
+      base: 'vs-dark',
+      inherit: true,
+      rules: [
+        { token: 'string.key.json', foreground: '00ff80' },
+        { token: 'string.value.json', foreground: 'c0c0bb' },
+        { token: 'number', foreground: 'f472b6' },
+      ],
+      colors: {
+        'editor.background': '#0d0d12',
+        'editor.foreground': '#e2e2e0',
+        'editorCursor.foreground': '#00ff80',
+      },
+    });
+
+    var model = monaco.editor.createModel(
+      JSON.stringify(uiConfig, null, 2),
+      'json',
+      monaco.Uri.parse('json://devusagi/ui_config.json')
+    );
+
+    editor = monaco.editor.create(document.getElementById('monaco-editor-container'), {
+      model: model,
+      theme: 'devusagi',
+      fontSize: 13,
+      minimap: { enabled: false },
+      automaticLayout: true,
+      tabSize: 2,
+      wordWrap: 'on',
+      quickSuggestions: { strings: true },
+      suggest: { insertMode: 'replace' },
+    });
+
+    editor.onDidChangeModelContent(function() {
+      try {
+        var data = JSON.parse(editor.getValue());
+        var iframe = document.getElementById('preview-iframe');
+        if (iframe && iframe.contentWindow) {
+          iframe.contentWindow.postMessage({ type: 'ui_update', ui_config: data }, '*');
+        }
+      } catch(e) {}
+    });
+
+    // Ctrl+S to save
+    window.addEventListener('keydown', function(e) {
+      if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+        e.preventDefault();
+        saveConfig();
+      }
+    });
+  });
+
+  function addBlock(type) {
+    if (!editor) return;
+    var newBlock = Object.assign({}, BLOCK_DEFAULTS[type], { id: crypto.randomUUID() });
+    try {
+      var current = JSON.parse(editor.getValue());
+      if (current.ui_mode === 'tabs' && current.tabs && current.tabs.length > 0) {
+        var activeTab = current.active_tab || current.tabs[0].name;
+        var tab = current.tabs.find(function(t) { return t.name === activeTab; }) || current.tabs[0];
+        tab.layout.push(newBlock);
+      } else {
+        if (!current.layout) current.layout = [];
+        current.layout.push(newBlock);
+      }
+      editor.setValue(JSON.stringify(current, null, 2));
+    } catch(e) {
+      alert('Fix JSON errors first');
+    }
+    if (modal) modal.style.display = 'none';
+  }
+
+  async function saveConfig() {
+    if (!editor) return;
+    var config;
+    try {
+      config = JSON.parse(editor.getValue());
+    } catch(e) {
+      showToast('Invalid JSON: ' + e.message, '#ff6060');
+      return;
+    }
+    showToast('Saving…', '#8a8a85');
+    try {
+      var res = await fetch('/api/me/ui-config', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(config),
+      });
+      if (!res.ok) throw new Error('Server error');
+      showToast('✓ Saved successfully!', '#00ff80');
+    } catch(e) {
+      showToast('✗ Error: ' + e.message, '#ff6060');
+    }
+  }
+
+  var saveBtn = document.getElementById('btn-save');
+  if (saveBtn) saveBtn.addEventListener('click', saveConfig);
+
+  // Scale preview iframe
+  function scalePreview() {
+    var iframe = document.getElementById('preview-iframe');
+    if (!iframe) return;
+    var container = iframe.parentElement;
+    var scale = container.clientWidth / 700;
+    iframe.style.transform = 'scale(' + scale + ')';
+    iframe.style.width = '700px';
+    iframe.style.height = (container.clientHeight / scale) + 'px';
+  }
+  window.addEventListener('resize', scalePreview);
+  setTimeout(scalePreview, 100);
+})();
+</script>
+
+<!-- Monaco loader -->
+<script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.44.0/min/vs/loader.js"></script>
+
+  @end
+
+@end

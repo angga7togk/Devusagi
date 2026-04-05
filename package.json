@@ -1,16 +1,30 @@
 {
-  "name": "devusagi",
-  "module": "index.ts",
-  "type": "module",
-  "private": true,
-  "scripts": {
-    "dev": "concurrently -n \"BACKEND,FRONTEND\" -c \"blue.bold,green.bold\" \"cd be && bun run dev\" \"cd fe && bun run dev\""
-  },
+  "name": "be",
+  "module": "src/index.ts",
   "devDependencies": {
     "@types/bun": "latest",
-    "concurrently": "^9.2.1"
+    "drizzle-kit": "^0.31.10"
   },
   "peerDependencies": {
     "typescript": "^5"
+  },
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "bun --watch src/index.ts",
+    "build": "bun build --outfile=./dist/server.js ./src/index.ts --external bun --production",
+    "start": "bun dist/server.js",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:push": "drizzle-kit push",
+    "db:studio": "drizzle-kit studio"
+  },
+  "dependencies": {
+    "@gaman/cors": "^1.0.9",
+    "@gaman/static": "^1.0.6",
+    "drizzle-orm": "^0.45.2",
+    "edge.js": "^6.5.0",
+    "gaman": "^2.1.3",
+    "postgres": "^3.4.8"
   }
 }

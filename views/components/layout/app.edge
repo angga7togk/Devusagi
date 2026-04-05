@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" style="--user-accent: {{ accent || '#00ff80' }}">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="{{ description || 'Your developer identity, in one link.' }}" />
+  <link rel="icon" type="image/png" href="/icon.png" />
+  <title>{{ title || 'DevUsagi' }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  @if ($slots.head)
+    {{{ await $slots.head() }}}
+  @endif
+  <style>
+    * { box-sizing: border-box; }
+    body { background: #0a0a0f; color: #f0f0ee; font-family: 'Space Grotesk', sans-serif; margin: 0; padding: 0; }
+    .font-mono, code, pre { font-family: 'JetBrains Mono', monospace; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    :root { --user-accent: #00ff80; }
+  </style>
+  @if ($slots.meta)
+    {{{ await $slots.meta() }}}
+  @endif
+</head>
+<body>
+  {{{ await $slots.main() }}}
+  <script>
+    (function initLucide() {
+      if (typeof lucide !== 'undefined') {
+        lucide.createIcons();
+      } else {
+        setTimeout(initLucide, 50);
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,228 @@
+@layout.app({ title: 'Pricing — DevUsagi' })
+
+  @slot('main')
+
+<!-- NAV -->
+<nav class="w-full sticky top-0 z-50 flex items-center justify-between px-6 py-[10px] bg-[rgba(10,10,15,0.95)] border-b border-[rgba(0,255,128,0.1)] backdrop-blur-md">
+  <a href="/" class="flex items-center gap-2 font-mono text-base font-bold text-[#00ff80] no-underline group">
+    <div class="w-7 h-7 rounded-full bg-[#00ff80] flex items-center justify-center text-[#0a0a0f] transition-transform duration-300 group-hover:rotate-12">
+      <img src="/icon.png" alt="" class="w-full h-full object-cover scale-125">
+    </div>
+    <div class="flex flex-col leading-none">
+      <span>dev<span class="text-[rgba(0,255,128,0.4)]">/</span>usagi</span>
+      <span class="text-[10px] text-gray-400 mt-0.5 font-normal tracking-tighter">by GamanJS</span>
+    </div>
+  </a>
+  <div class="flex items-center gap-3">
+    <a href="/pricing" class="font-mono text-xs text-[#00ff80] no-underline">Pricing</a>
+    <a href="/auth/github" class="font-mono text-xs text-[#8a8a85] border border-[rgba(255,255,255,0.08)] rounded-md px-3 py-[5px] transition-all duration-150 hover:border-[rgba(0,255,128,0.3)] hover:text-[#00ff80] no-underline">Log in</a>
+    <a href="/auth/github" class="font-mono text-xs font-bold bg-[#00ff80] text-[#0a0a0f] border border-[#00ff80] rounded-md px-3 py-[5px] transition-all duration-150 hover:bg-[#00e870] no-underline">Get started</a>
+  </div>
+</nav>
+
+<main class="max-w-[900px] mx-auto px-6 py-20">
+
+  <!-- HEADER -->
+  <div class="text-center mb-16">
+    <div class="inline-block font-mono text-[11px] text-[#00ff80] border border-[rgba(0,255,128,0.25)] bg-[rgba(0,255,128,0.06)] rounded-full px-3 py-1 mb-5">premium</div>
+    <h1 class="text-[clamp(32px,5vw,52px)] font-semibold leading-[1.1] text-[#f0f0ee] mb-4">
+      Satu plan.<br/><span class="text-[#00ff80]">Semua fitur premium.</span>
+    </h1>
+    <p class="text-base text-[#8a8a85] max-w-md mx-auto">Transparan, tanpa biaya tersembunyi. Cancel kapan saja.</p>
+  </div>
+
+  <!-- FREE vs PREMIUM comparison bar -->
+  <div class="grid grid-cols-2 gap-4 mb-12 max-w-[680px] mx-auto">
+    <div class="rounded-xl border border-white/6 bg-white/2 p-5">
+      <div class="font-mono text-[11px] text-[#555550] uppercase tracking-widest mb-3">Gratis</div>
+      <ul class="flex flex-col gap-2">
+        <li class="text-[13px] text-[#8a8a85] flex items-center gap-2"><span class="text-[#00ff80] text-[11px]">✓</span> Profile page kustom</li>
+        <li class="text-[13px] text-[#8a8a85] flex items-center gap-2"><span class="text-[#00ff80] text-[11px]">✓</span> GitHub, WakaTime, Blog, NPM</li>
+        <li class="text-[13px] text-[#8a8a85] flex items-center gap-2"><span class="text-[#00ff80] text-[11px]">✓</span> Tabs maksimal 3</li>
+        <li class="text-[13px] text-[#8a8a85] flex items-center gap-2"><span class="text-[#00ff80] text-[11px]">✓</span> Accent color & dark mode</li>
+        <li class="text-[13px] text-[#8a8a85] flex items-center gap-2"><span class="text-[#00ff80] text-[11px]">✓</span> JSON UI Editor</li>
+      </ul>
+    </div>
+    <div class="rounded-xl border border-[rgba(0,255,128,0.25)] bg-[rgba(0,255,128,0.03)] p-5 relative">
+      <div class="font-mono text-[11px] text-[#00ff80] uppercase tracking-widest mb-3">Premium ✦</div>
+      <ul class="flex flex-col gap-2">
+        <li class="text-[13px] text-[#8a8a85] flex items-center gap-2"><span class="text-[#00ff80] text-[11px]">✦</span> Verified Badge di profil</li>
+        <li class="text-[13px] text-[#8a8a85] flex items-center gap-2"><span class="text-[#00ff80] text-[11px]">✦</span> Avatar & Banner GIF</li>
+        <li class="text-[13px] text-[#8a8a85] flex items-center gap-2"><span class="text-[#00ff80] text-[11px]">✦</span> Frame photo eksklusif</li>
+        <li class="text-[13px] text-[#8a8a85] flex items-center gap-2"><span class="text-[#00ff80] text-[11px]">✦</span> Tabs hingga 6</li>
+        <li class="text-[13px] text-[#8a8a85] flex items-center gap-2"><span class="text-[#00ff80] text-[11px]">✦</span> Custom Domain + API Access</li>
+        <li class="text-[13px] text-[#8a8a85] flex items-center gap-2"><span class="text-[#00ff80] text-[11px]">✦</span> AI Chat di profil kamu</li>
+        <li class="text-[13px] text-[#8a8a85] flex items-center gap-2"><span class="text-[#00ff80] text-[11px]">✦</span> Buat Organisasi</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- DURATION CARDS -->
+  <div class="max-w-[680px] mx-auto mb-16">
+    <div class="text-center mb-8">
+      <p class="font-mono text-[12px] text-[#555550] uppercase tracking-widest">Pilih durasi langganan</p>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+      <!-- 1 Bulan -->
+      <div class="relative bg-[rgba(255,255,255,0.025)] border border-[rgba(255,255,255,0.06)] rounded-2xl p-6 flex flex-col hover:border-[rgba(0,255,128,0.2)] transition-all duration-200 group cursor-pointer" id="plan-1m">
+        <div class="font-mono text-[11px] text-[#555550] uppercase tracking-widest mb-3">1 Bulan</div>
+        <div class="flex items-end gap-1 mb-1">
+          <span class="text-[38px] font-bold text-[#f0f0ee] leading-none font-mono">12rb</span>
+          <span class="font-mono text-sm text-[#555550] mb-1">/bln</span>
+        </div>
+        <p class="text-[12px] text-[#555550] mb-5">Coba dulu tanpa komitmen.</p>
+        <a href="/auth/github" class="mt-auto font-mono text-[12px] font-bold border border-[rgba(0,255,128,0.3)] text-[#00ff80] rounded-xl px-4 py-2.5 text-center transition-all hover:bg-[rgba(0,255,128,0.06)] no-underline group-hover:border-[rgba(0,255,128,0.5)]">
+          Mulai Premium
+        </a>
+      </div>
+
+      <!-- 3 Bulan - RECOMMENDED -->
+      <div class="relative bg-[rgba(0,255,128,0.04)] border-2 border-[rgba(0,255,128,0.4)] rounded-2xl p-6 flex flex-col shadow-[0_0_30px_rgba(0,255,128,0.08)] scale-[1.02]" id="plan-3m">
+        <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 font-mono text-[10px] text-[#0a0a0f] bg-[#00ff80] rounded-full px-4 py-1 font-bold tracking-wider whitespace-nowrap">⭐ REKOMENDASI</div>
+        <div class="font-mono text-[11px] text-[#00ff80] uppercase tracking-widest mb-3">3 Bulan</div>
+        <div class="flex items-end gap-1 mb-1">
+          <span class="text-[38px] font-bold text-[#f0f0ee] leading-none font-mono">30rb</span>
+          <span class="font-mono text-sm text-[#555550] mb-1">/3 bln</span>
+        </div>
+        <div class="font-mono text-[11px] text-[#00ff80] mb-1">10rb/bulan</div>
+        <div class="inline-block font-mono text-[10px] text-[#0a0a0f] bg-[#00ff80] rounded px-2 py-0.5 mb-4 self-start">Hemat 17%</div>
+        <p class="text-[12px] text-[#555550] mb-5">Harusnya 36rb, ini cuma 30rb.</p>
+        <a href="/auth/github" class="mt-auto font-mono text-[12px] font-bold bg-[#00ff80] text-[#0a0a0f] rounded-xl px-4 py-2.5 text-center transition-all hover:bg-[#00e870] no-underline">
+          Mulai Premium
+        </a>
+      </div>
+
+      <!-- 6 Bulan -->
+      <div class="relative bg-[rgba(255,255,255,0.025)] border border-[rgba(255,255,255,0.06)] rounded-2xl p-6 flex flex-col hover:border-[rgba(0,255,128,0.2)] transition-all duration-200 group cursor-pointer" id="plan-6m">
+        <div class="absolute -top-3 right-4 font-mono text-[10px] text-[#00ff80] bg-[rgba(0,255,128,0.1)] border border-[rgba(0,255,128,0.2)] rounded-full px-3 py-0.5">Hemat 25%</div>
+        <div class="font-mono text-[11px] text-[#555550] uppercase tracking-widest mb-3">6 Bulan</div>
+        <div class="flex items-end gap-1 mb-1">
+          <span class="text-[38px] font-bold text-[#f0f0ee] leading-none font-mono">54rb</span>
+          <span class="font-mono text-sm text-[#555550] mb-1">/6 bln</span>
+        </div>
+        <div class="font-mono text-[11px] text-[#555550] mb-1 line-through">72rb</div>
+        <p class="text-[12px] text-[#555550] mb-5">9rb/bulan. All-in.</p>
+        <a href="/auth/github" class="mt-auto font-mono text-[12px] font-bold border border-[rgba(0,255,128,0.3)] text-[#00ff80] rounded-xl px-4 py-2.5 text-center transition-all hover:bg-[rgba(0,255,128,0.06)] no-underline group-hover:border-[rgba(0,255,128,0.5)]">
+          Mulai Premium
+        </a>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PREMIUM FEATURES GRID -->
+  <div class="mb-20 max-w-[680px] mx-auto">
+    <h2 class="text-lg font-semibold text-[#f0f0ee] mb-6 text-center">Yang kamu dapat dengan Premium</h2>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div class="flex items-start gap-3 p-4 rounded-xl border border-white/5 bg-white/2">
+        <span class="text-lg mt-0.5">✦</span>
+        <div>
+          <div class="text-[13px] font-semibold text-[#d0d0cc] mb-1">Verified Badge Premium</div>
+          <p class="text-[11px] text-[#555550] leading-relaxed">Badge centang hijau khusus member premium di profil kamu.</p>
+        </div>
+      </div>
+      <div class="flex items-start gap-3 p-4 rounded-xl border border-white/5 bg-white/2">
+        <span class="text-lg mt-0.5">🎞️</span>
+        <div>
+          <div class="text-[13px] font-semibold text-[#d0d0cc] mb-1">Avatar & Banner GIF</div>
+          <p class="text-[11px] text-[#555550] leading-relaxed">Upload avatar GIF animasi dan banner GIF/image. Plus frame photo eksklusif.</p>
+        </div>
+      </div>
+      <div class="flex items-start gap-3 p-4 rounded-xl border border-white/5 bg-white/2">
+        <span class="text-lg mt-0.5">📑</span>
+        <div>
+          <div class="text-[13px] font-semibold text-[#d0d0cc] mb-1">Tabs hingga 6</div>
+          <p class="text-[11px] text-[#555550] leading-relaxed">Gratis cuma bisa 3 tab. Premium bisa sampai 6 tab di profil kamu.</p>
+        </div>
+      </div>
+      <div class="flex items-start gap-3 p-4 rounded-xl border border-white/5 bg-white/2">
+        <span class="text-lg mt-0.5">🌐</span>
+        <div>
+          <div class="text-[13px] font-semibold text-[#d0d0cc] mb-1">Custom Domain</div>
+          <p class="text-[11px] text-[#555550] leading-relaxed">Pakai domain sendiri atau subdomain khusus: <code class="text-[#00ff80]">kamu.dev</code></p>
+        </div>
+      </div>
+      <div class="flex items-start gap-3 p-4 rounded-xl border border-white/5 bg-white/2">
+        <span class="text-lg mt-0.5">🔌</span>
+        <div>
+          <div class="text-[13px] font-semibold text-[#d0d0cc] mb-1">API Access</div>
+          <p class="text-[11px] text-[#555550] leading-relaxed">Akses data profil kamu via REST API. Gunakan di aplikasi lain.</p>
+        </div>
+      </div>
+      <div class="flex items-start gap-3 p-4 rounded-xl border border-white/5 bg-white/2">
+        <span class="text-lg mt-0.5">🤖</span>
+        <div>
+          <div class="text-[13px] font-semibold text-[#d0d0cc] mb-1">AI Chat</div>
+          <p class="text-[11px] text-[#555550] leading-relaxed">Pengunjung bisa ngobrol dengan AI yang tahu tentang kamu di halamanmu.</p>
+        </div>
+      </div>
+      <div class="flex items-start gap-3 p-4 rounded-xl border border-white/5 bg-white/2">
+        <span class="text-lg mt-0.5">🏢</span>
+        <div>
+          <div class="text-[13px] font-semibold text-[#d0d0cc] mb-1">Buat Organisasi</div>
+          <p class="text-[11px] text-[#555550] leading-relaxed">Buat halaman organisasi <code class="text-[#00ff80]">@org</code>, kelola tim, pin repos & NPM packages.</p>
+        </div>
+      </div>
+      <div class="flex items-start gap-3 p-4 rounded-xl border border-white/5 bg-white/2">
+        <span class="text-lg mt-0.5">🧩</span>
+        <div>
+          <div class="text-[13px] font-semibold text-[#d0d0cc] mb-1">Premium JSON Components</div>
+          <p class="text-[11px] text-[#555550] leading-relaxed">Block eksklusif yang hanya tersedia untuk member premium.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FAQ -->
+  <div class="max-w-[600px] mx-auto mb-20">
+    <h2 class="text-xl font-semibold text-[#f0f0ee] mb-8 text-center">FAQ</h2>
+    <div class="flex flex-col gap-4">
+      <div class="border border-[rgba(255,255,255,0.06)] rounded-xl p-5">
+        <div class="text-[14px] font-semibold text-[#d0d0cc] mb-2">Apakah ada free tier?</div>
+        <p class="text-[13px] text-[#8a8a85] leading-relaxed">Ya! Kamu bisa daftar gratis dan membuat profil lengkap tanpa biaya. Plan premium membuka fitur eksklusif seperti GIF avatar, AI Chat, domain kustom, dan lainnya.</p>
+      </div>
+      <div class="border border-[rgba(255,255,255,0.06)] rounded-xl p-5">
+        <div class="text-[14px] font-semibold text-[#d0d0cc] mb-2">Metode pembayaran apa yang diterima?</div>
+        <p class="text-[13px] text-[#8a8a85] leading-relaxed">Transfer bank, QRIS, GoPay, OVO, ShopeePay, dan kartu kredit/debit Visa/Mastercard.</p>
+      </div>
+      <div class="border border-[rgba(255,255,255,0.06)] rounded-xl p-5">
+        <div class="text-[14px] font-semibold text-[#d0d0cc] mb-2">Bagaimana jika tidak puas?</div>
+        <p class="text-[13px] text-[#8a8a85] leading-relaxed">Kami menawarkan garansi uang kembali 7 hari untuk semua plan. Tidak ada pertanyaan.</p>
+      </div>
+      <div class="border border-[rgba(255,255,255,0.06)] rounded-xl p-5">
+        <div class="text-[14px] font-semibold text-[#d0d0cc] mb-2">Premium berlaku di mana setelah habis?</div>
+        <p class="text-[13px] text-[#8a8a85] leading-relaxed">Profil kamu tetap aktif, tapi fitur premium akan nonaktif. Data kamu aman, nggak akan dihapus.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <div class="text-center">
+    <h2 class="text-[28px] font-semibold text-[#f0f0ee] mb-3">Siap ship dev identity kamu?</h2>
+    <p class="text-sm text-[#8a8a85] mb-8">Daftar gratis, upgrade kapan saja.</p>
+    <a href="/auth/github" class="inline-flex items-center gap-2 bg-[#00ff80] text-[#0a0a0f] font-mono text-[14px] font-bold px-8 py-4 rounded-xl transition-all duration-150 hover:bg-[#00e870] hover:-translate-y-px no-underline">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0 1 12 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+      Login dengan GitHub — gratis
+    </a>
+  </div>
+
+</main>
+
+<!-- FOOTER -->
+<footer class="border-t border-[rgba(255,255,255,0.05)] py-12 text-center mt-12">
+  <div class="mb-4 flex justify-center gap-6">
+    <a href="https://gaman.js.org" target="_blank" class="text-xs font-mono text-[#555550] hover:text-[#00ff80] transition-colors no-underline">Powered by GamanJS</a>
+    <a href="https://github.com/angga7togk/devusagi" target="_blank" class="text-xs font-mono text-[#555550] hover:text-[#00ff80] transition-colors no-underline">Open Source</a>
+    <a href="/pricing" class="text-xs font-mono text-[#555550] hover:text-[#00ff80] transition-colors no-underline">Pricing</a>
+    <a href="#" class="text-xs font-mono text-[#555550] hover:text-[#00ff80] transition-colors no-underline">Privacy</a>
+  </div>
+  <span class="font-mono text-[11px] text-[#333330] flex items-center justify-center gap-1">
+    &copy; 2026 <span class="text-[#00ff80] ml-1">dev/usagi</span>
+    <i data-lucide="rabbit" class="w-3 h-3 text-[#00ff80]"></i>
+  </span>
+</footer>
+
+  @endslot
+
+@end

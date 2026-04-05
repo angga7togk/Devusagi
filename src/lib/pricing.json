@@ -1,0 +1,50 @@
+{
+  "plans": [
+    {
+      "id": "premium_1m",
+      "label": "1 Bulan",
+      "price": 12000,
+      "duration_months": 1,
+      "recommended": false,
+      "badge": null,
+      "promo": null
+    },
+    {
+      "id": "premium_3m",
+      "label": "3 Bulan",
+      "price": 30000,
+      "duration_months": 3,
+      "recommended": true,
+      "badge": "PALING HEMAT",
+      "promo": "Hemat 17% — bayar 30rb, harusnya 36rb"
+    },
+    {
+      "id": "premium_6m",
+      "label": "6 Bulan",
+      "price": 54000,
+      "duration_months": 6,
+      "recommended": false,
+      "badge": null,
+      "promo": "Hemat 25% — 9rb/bulan"
+    }
+  ],
+  "features": [
+    { "label": "✓ Verified Badge Premium di profil", "premium": true },
+    { "label": "✓ Avatar GIF & Banner GIF/Image", "premium": true },
+    { "label": "✓ Frame photo profile eksklusif", "premium": true },
+    { "label": "✓ Tabs maksimal 6 (gratis: 3)", "premium": true },
+    { "label": "✓ Premium JSON Components", "premium": true },
+    { "label": "✓ API Access (Data as a Service)", "premium": true },
+    { "label": "✓ Custom Domain / Subdomain", "premium": true },
+    { "label": "✓ AI Chat di halaman profil kamu", "premium": true },
+    { "label": "✓ Buat Organisasi", "premium": true },
+    { "label": "✓ Priority support & early access", "premium": true }
+  ],
+  "free_features": [
+    "Profile page kustom",
+    "GitHub, WakaTime, Blog, NPM integrations",
+    "Tabs maksimal 3",
+    "Accent color & dark mode",
+    "JSON UI Editor"
+  ]
+}
